@@ -1,0 +1,637 @@
+---
+title: "Lasers in the Night Sky: Laser Strikes and Flight Traffic Across the U.S."
+author: "Liz Huang, Serrie Hong, Xin Yu Lee, Eloise He"
+date: today
+format:
+  dashboard:
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# Introduction
+
+## Row {height=65%}
+
+### Column {width=65%}
+
+::: {.card title="Project Overview"}
+
+Every night, people on the ground point handheld lasers at airplanes. To the person holding the pointer it may feel like a harmless prank, but from the cockpit a laser beam spreads into a bright flash that can cause glare, flash blindness, and distraction during the most demanding moments of flight: takeoff, approach, and landing. According to the [FAA's February 2026 press release](https://www.faa.gov/newsroom/laser-strikes-aircraft-drop-second-year-row), pilots reported 10,994 laser strikes in 2025, which is about 14 percent lower than 2024 but still described by the agency as far too high, and pilots have reported 337 injuries since the FAA started tracking laser strikes in 2010. California and Texas led the country in raw counts. Because those states also have some of the busiest airports in the country, a raw count alone cannot tell us whether a state has an unusual laser problem or simply has more airplanes in the sky.
+
+That observation motivates our project. We combine the FAA's list of reported laser incidents for December 2025 with the Bureau of Transportation Statistics (BTS) list of domestic flights for the same month, so that we can compare laser strikes against how much flight traffic each state actually has. Our three big picture questions are:
+
+1. **Which states have the most laser strikes once we account for how many flights depart from them?**
+2. **How strongly does a state's flight volume predict its number of laser strikes, and which states do not follow the pattern?**
+3. **When do laser strikes happen, and does the daily number of strikes simply follow the daily number of flights?**
+
+The data come from two public U.S. government sources: the [FAA Reported Laser Incidents for 2025](https://www.faa.gov/about/initiatives/reported-laser-incidents-2025) and the [BTS Airline On-Time Performance data](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr), which we downloaded for December 2025. More details on both datasets are on the **Data Context** page.
+
+We think this question matters because laser strikes are a safety problem with limited resources to fight it. Law enforcement and the FAA cannot patrol every neighborhood near every airport, so knowing *where* strikes are unusually common relative to traffic, and *when* they happen, could help target awareness campaigns and patrols. A per-flight comparison is also fairer than a raw count, because it does not automatically blame busy states for being busy.
+
+There are ethical questions and limitations to keep in mind. Laser incidents are self-reported by pilots, so differences in how sensitive or motivated pilots are to file reports could make some places look better or worse than they really are. The data do not identify the people who pointed the lasers, which protects privacy, but it also means we cannot say anything about who is responsible, and we should avoid implying that any community is to blame. The flight data only include major U.S. carriers, while many laser reports come from small private planes, helicopters, and police aircraft, so the two datasets do not measure exactly the same "population" of aircraft. Finally, one month of data (December) may not represent the whole year, since winter nights are longer and holiday travel changes traffic.
+
+:::
+
+### Column {width=35%}
+
+::: {.card title="At a Glance"}
+
+```{=html}
+<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;border-radius:8px">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1a3a"/>
+      <stop offset="100%" stop-color="#27406e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#sky)"/>
+  <circle cx="40" cy="30" r="1.5" fill="#fff"/><circle cx="120" cy="55" r="1.2" fill="#fff"/>
+  <circle cx="210" cy="25" r="1.6" fill="#fff"/><circle cx="330" cy="40" r="1.3" fill="#fff"/>
+  <circle cx="370" cy="95" r="1.1" fill="#fff"/><circle cx="80" cy="110" r="1.2" fill="#fff"/>
+  <circle cx="345" cy="28" r="12" fill="#f2f0d8"/>
+  <polygon points="0,260 0,215 40,215 40,195 70,195 70,225 100,225 100,185 130,185 130,230 170,230 170,205 200,205 200,260" fill="#0a1226"/>
+  <polygon points="200,260 200,220 240,220 240,200 270,200 270,232 400,232 400,260" fill="#0a1226"/>
+  <line x1="150" y1="238" x2="268" y2="98" stroke="#39ff6a" stroke-width="3" opacity="0.9"/>
+  <line x1="150" y1="238" x2="268" y2="98" stroke="#39ff6a" stroke-width="10" opacity="0.25"/>
+  <circle cx="268" cy="98" r="16" fill="#39ff6a" opacity="0.35"/>
+  <g transform="translate(270,92) rotate(-12)" fill="#e8ecf4">
+    <rect x="-38" y="-5" width="76" height="10" rx="5"/>
+    <polygon points="-6,-4 14,-4 -2,-28 -12,-28"/>
+    <polygon points="-6,4 14,4 -2,24 -12,24"/>
+    <polygon points="-38,-4 -28,-4 -36,-16 -42,-16"/>
+  </g>
+  <text x="200" y="252" fill="#cfd8ea" font-size="12" text-anchor="middle" font-family="sans-serif">872 laser strikes were reported to the FAA in December 2025</text>
+</svg>
+```
+
+Most laser strikes happen after dark, often while an aircraft is low and close to an airport. Shining a laser at an aircraft is a federal crime in the United States.
+
+:::
+
+## Row {height=35%}
+
+::: {.card title="How to Use This Dashboard"}
+
+Use the tabs at the top of the page to move through the project. **Data Context** describes and prepares both datasets and shows the code we used to join them. **Q1**, **Q2**, and **Q3** each answer one of our big picture questions with at least one visualization and a written explanation. **Coding Notes** lists the tools we used that were not covered in class, **Conclusion** summarizes our takeaways, and **Group Information** introduces our team. All code is visible so that readers can check how every number and chart was produced.
+
+:::
+
+# Data Context
+
+## Row {height=45%}
+
+::: {.card title="Dataset 1: FAA Reported Laser Incidents (December 2025)"}
+
+**Source and creator.** This dataset was created by the Federal Aviation Administration (FAA), the U.S. government agency responsible for civil aviation safety. It is publicly available on the [FAA Reported Laser Incidents 2025 page](https://www.faa.gov/about/initiatives/reported-laser-incidents-2025), and more background on the FAA's laser program is available on the [FAA laser page](https://www.faa.gov/about/initiatives/lasers).
+
+**Sample.** Each row is one laser incident that was reported to the FAA, mostly by pilots and air traffic controllers. We used the "Dec Incidents" sheet, which contains 872 reports from December 1 to December 31, 2025, with nine columns: Incident Date, Incident Time, Aircraft (type code such as B738 or C172), Altitude, Airport, Laser Color, Injury, City, and State. Incident times are recorded as four-digit 24-hour clock values, and FAA laser reports use Coordinated Universal Time (UTC); the fact that most reports fall between 00:00 and 04:00 UTC, which is early evening in the U.S., is consistent with this. The incidents cover all 50 states plus the District of Columbia, Puerto Rico, and Guam.
+
+**How well it represents the population.** A benefit of this sample is that it is the official national record, so it covers the whole country in a consistent format. A shortcoming is that it only contains *reported* incidents, so it measures how often pilots report laser strikes, not necessarily how often lasers are actually pointed at aircraft. Some columns are also not useful in this month: every row has an unknown altitude, every row says there was no injury, and 867 of 872 rows have an unknown laser color.
+
+:::
+
+::: {.card title="Dataset 2: BTS Airline On-Time Performance (December 2025)"}
+
+**Source and creator.** This dataset was created by the Bureau of Transportation Statistics (BTS), part of the U.S. Department of Transportation. It is publicly available through [BTS TranStats](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFD). Airlines that meet a revenue threshold are required by federal regulations to report each of their domestic flights to BTS every month.
+
+**Sample.** Each row is one scheduled domestic flight operated by a reporting U.S. carrier. Our December 2025 download contains 582,304 flights and eight columns: YEAR, FL_DATE (flight date), ORIGIN and DEST (airport codes), ORIGIN_CITY_NAME and DEST_CITY_NAME, and ORIGIN_STATE_ABR and DEST_STATE_ABR (two-letter state codes). It covers flights departing from every U.S. state and several territories.
+
+**How well it represents the population.** The benefit is that this is close to a complete census of commercial airline traffic, so flight counts by state and by day are very accurate for large airlines. The shortcoming is that it leaves out general aviation (small private planes), helicopters, cargo, military, and police aircraft. Many laser reports involve exactly those aircraft (for example, the Cessna 172 is one of the most common aircraft types in the laser data), so our flight counts are a *proxy* for how busy a state's airspace is rather than an exact count of every aircraft that could be hit.
+
+:::
+
+## Row {height=55%}
+
+### Column {width=50%}
+
+::: {.card title="Why These Datasets Fit Together"}
+
+The FAA laser data tell us where and when strikes happen, but not how many aircraft were exposed. The BTS flight data tell us how much traffic each state and each day has. Combining the two lets us turn raw counts into **rates**: the number of laser strikes per 10,000 departing flights. We join the datasets in two ways. For Q1 and Q2 we join them by **state** (the FAA's full state names are converted to two-letter codes to match BTS's `ORIGIN_STATE_ABR`). For Q3 we also join them by **date**, comparing the number of strikes each day with the number of flights each day.
+
+We load all packages once in the first code chunk. `dplyr`, `readr`, `readxl`, `tidyr`, and `ggplot2` are the core tidyverse tools from class. `lubridate` handles dates and times, `stringr` cleans text, and `maps` provides U.S. state boundaries for our map.
+
+:::
+
+### Column {width=50% .tabset}
+
+```{r}
+#| title: "Load Packages and Data"
+library(dplyr)
+library(readr)
+library(readxl)
+library(tidyr)
+library(ggplot2)
+library(lubridate)
+library(stringr)
+library(maps)
+
+flights <- read_csv("flight_ontime_report.csv", show_col_types = FALSE)
+laser <- read_excel("laser_report_2025.xlsx", sheet = "Dec Incidents")
+```
+
+```{r}
+#| title: "Clean State Names"
+# Conditional transformation: state.abb only covers the 50 states, so we use
+# case_when() to handle DC, Puerto Rico, and Guam instead of losing them.
+# BTS files Washington, DC airports (DCA, IAD) under "VA", so DC reports -> VA.
+laser_clean <- laser |>
+  mutate(
+    State = str_trim(State),
+    state_abb = case_when(
+      State == "District of Columbia" ~ "VA",
+      State == "Puerto Rico" ~ "PR",
+      State == "Guam" ~ "GU",
+      .default = state.abb[match(State, state.name)]
+    )
+  )
+
+# Check: how many rows still could not be converted?
+laser_clean |>
+  filter(is.na(state_abb)) |>
+  nrow()
+```
+
+```{r}
+#| title: "Join by State"
+flight_state <- flights |>
+  group_by(ORIGIN_STATE_ABR) |>
+  summarize(flight_count = n())
+
+laser_state <- laser_clean |>
+  group_by(state_abb) |>
+  summarize(laser_count = n())
+
+# Missing data handling: a state with flights but no matching laser rows had
+# zero reported strikes, so NA is replaced with 0 instead of being dropped.
+joined_data <- flight_state |>
+  left_join(laser_state, by = join_by(ORIGIN_STATE_ABR == state_abb)) |>
+  mutate(
+    laser_count = replace_na(laser_count, 0),
+    laser_per_10000 = laser_count / flight_count * 10000
+  )
+
+joined_data |>
+  arrange(desc(laser_count)) |>
+  head(10)
+```
+
+::: {.card title="Notes on Cleaning and Joining"}
+
+**Why we used `case_when()` (conditional transformation).** In our previous deliverable we converted state names with the built-in `state.abb` and `state.name` vectors, which only contain the 50 states. That left 25 incidents (18 in DC, 6 in Puerto Rico, and 1 in Guam) without a code, so they were silently lost in the join. `case_when()` lets us apply the built-in lookup by default and add explicit rules for the three exceptions. For DC we made a deliberate choice: the flight data record Washington's airports (Reagan National and Dulles) under Virginia (`VA`), because both airports are physically in Virginia, so we assigned DC laser reports to `VA` as well. Otherwise the 18 DC strikes, most likely reported near those airports, would have no matching flights. An alternative would be to build a separate lookup table and join it, but `case_when()` is shorter and keeps the logic visible in one place. After this step, zero rows are left unconverted. Four incidents still drop out of the state join (3 in Delaware and 1 in Guam) because no reporting airline flights departed from those places in December, so there is no flight count to compare them with.
+
+**Why we replaced missing values with 0 (missing data handling).** We use a `left_join()` starting from the flight table because a rate needs a flight count. A few places, such as some small states and territories, have flights but no laser reports in December, so the join gives them `NA`. Here `NA` does not mean "unknown"; it means no laser reports were found, so the correct value is 0. If we dropped these rows instead, we would only keep states that had at least one strike, which would make the national pattern look worse than it is. The alternative of leaving them as `NA` would make `sum()` and `cor()` return `NA` or quietly ignore those states.
+
+**Why we created `laser_per_10000`.** Raw counts favor big states. Dividing by flight count and multiplying by 10,000 gives the number of laser strikes per 10,000 departing airline flights, which is a fairer way to compare states of different sizes.
+
+:::
+
+# Q1: Strike Rates by State
+
+## Row {height=15%}
+
+::: {.card title="Question 1"}
+
+**Which states have the most laser strikes once we account for how many flights depart from them?** California and Texas have the most strikes in raw counts, but they also have the most flights. Here we rank states by laser strikes per 10,000 flights and show the rate on a map so geographic clusters are easy to see.
+
+:::
+
+## Row {height=55%}
+
+### Column {width=55% .tabset}
+
+```{r}
+#| label: q1-map
+#| title: "Map: Strikes per 10,000 Flights"
+#| echo: false
+# Build a lookup from two-letter code to the lowercase names used by map_data()
+state_lookup <- tibble(
+  ORIGIN_STATE_ABR = c(state.abb, "DC"),
+  region = tolower(c(state.name, "district of columbia"))
+)
+
+us_map <- map_data("state")
+
+map_data_joined <- us_map |>
+  left_join(state_lookup, by = "region") |>
+  left_join(joined_data, by = "ORIGIN_STATE_ABR")
+
+ggplot(map_data_joined, aes(x = long, y = lat, group = group, fill = laser_per_10000)) +
+  geom_polygon(color = "white", linewidth = 0.2) +
+  coord_quickmap() +
+  scale_fill_gradient(low = "#e6f5e9", high = "#0b6b2e", na.value = "grey85") +
+  labs(
+    title = "Reported laser strikes per 10,000 departing flights, December 2025",
+    subtitle = "Contiguous U.S. only (Alaska and Hawaii are in the bar chart)",
+    fill = "Strikes per\n10,000 flights"
+  ) +
+  theme_void() +
+  theme(legend.position = "right")
+```
+
+```{r}
+#| title: "Map Code"
+#| ref.label: "q1-map"
+#| eval: false
+#| echo: true
+```
+
+
+### Column {width=45% .tabset}
+
+```{r}
+#| label: q1-bar
+#| title: "Top 10 States by Strike Rate"
+#| echo: false
+# filter(): states with very few airline flights get extreme rates from just
+# one or two reports, so we only rank places with at least 2,000 flights.
+top_rate <- joined_data |>
+  filter(flight_count >= 2000) |>
+  slice_max(laser_per_10000, n = 10)
+
+ggplot(top_rate, aes(x = laser_per_10000,
+                     y = reorder(ORIGIN_STATE_ABR, laser_per_10000),
+                     fill = laser_count)) +
+  geom_col() +
+  scale_fill_gradient(low = "#9fd8ad", high = "#0b6b2e") +
+  labs(
+    title = "Highest laser strike rates (states with 2,000+ flights)",
+    x = "Laser strikes per 10,000 departing flights",
+    y = "State",
+    fill = "Total strikes"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| title: "Bar Chart Code"
+#| ref.label: "q1-bar"
+#| eval: false
+#| echo: true
+```
+
+
+## Row {height=30%}
+
+::: {.card title="What Q1 Shows"}
+
+The map shades each state by its laser strike rate, so darker green means more reported strikes for every 10,000 departing airline flights. The bar chart ranks the ten states with the highest rates and colors each bar by its raw number of strikes, so we can see whether a high rate comes from a large state or a smaller one. On the map, a few states with very little airline traffic, such as New Hampshire (9 strikes from about 500 flights) and Kansas, look especially dark; their rates are real but rest on very small flight counts, so we read them with caution.
+
+We used `filter()` to keep only states with at least 2,000 departing flights before ranking because a tiny denominator makes rates unstable: one or two reports in a state with very few airline flights could put it at the top of the list by chance. We used `slice_max()` to keep the ten highest rates because a short ranked list is easier to read than all 50 states.
+
+In our data, the state with the highest rate among states with 2,000+ flights is **`r top_rate$ORIGIN_STATE_ABR[1]`**, with about **`r round(top_rate$laser_per_10000[1], 1)`** strikes per 10,000 flights, compared with a national rate of **`r round(sum(joined_data$laser_count) / sum(joined_data$flight_count) * 10000, 1)`**. New Mexico (21 strikes from only about 2,500 flights) and Montana (14 strikes from about 2,300 flights) stand far above every other state, while California, the leader in raw counts, ranks only eighth by rate. Kansas would have been even higher (15 strikes from fewer than 1,400 flights), which is exactly the kind of small-denominator case our filter is meant to flag rather than rank. This tells us that the states that lead in raw counts are not necessarily the states with the highest risk per flight, which is the main reason we normalize by traffic.
+
+:::
+
+# Q2: Flights vs. Strikes
+
+## Row {height=15%}
+
+::: {.card title="Question 2"}
+
+**How strongly does a state's flight volume predict its number of laser strikes, and which states do not follow the pattern?** If laser strikes were simply a by-product of air traffic, states with more flights would have proportionally more strikes. We test this with a correlation coefficient and a simple linear model, then use the model to flag states with more or fewer strikes than expected.
+
+:::
+
+## Row {height=55%}
+
+### Column {width=40% .tabset}
+
+
+```{r}
+#| label: q2-model
+#| title: "Model Results"
+#| echo: false
+# Correlation coefficient (r) between flights and strikes
+r_value <- cor(joined_data$flight_count, joined_data$laser_count)
+
+# Linear model: laser_count = intercept + slope * flight_count
+model <- lm(laser_count ~ flight_count, data = joined_data)
+slope_per_10000 <- coef(model)[["flight_count"]] * 10000
+
+# Conditional transformation: label each state by how far it is from the model
+joined_model <- joined_data |>
+  mutate(
+    expected = predict(model),
+    residual = laser_count - expected,
+    pattern = case_when(
+      residual > 10 ~ "More strikes than expected",
+      residual < -10 ~ "Fewer strikes than expected",
+      .default = "About as expected"
+    )
+  )
+
+tibble(
+  correlation_r = round(r_value, 3),
+  r_squared = round(summary(model)$r.squared, 3),
+  extra_strikes_per_10000_flights = round(slope_per_10000, 2)
+)
+```
+
+```{r}
+#| title: "Model Code"
+#| ref.label: "q2-model"
+#| eval: false
+#| echo: true
+```
+
+### Column {width=60% .tabset}
+
+```{r}
+#| label: q2-scatter
+#| title: "Scatterplot: Flights and Strikes by State"
+#| echo: false
+outliers <- joined_model |>
+  filter(pattern != "About as expected")
+
+ggplot(joined_model, aes(x = flight_count, y = laser_count, color = pattern)) +
+  geom_smooth(method = "lm", se = TRUE, color = "grey40", linetype = "dashed",
+              aes(group = 1)) +
+  geom_point(size = 3, alpha = 0.85) +
+  geom_text(data = outliers, aes(label = ORIGIN_STATE_ABR),
+            vjust = -0.9, size = 3.5, show.legend = FALSE) +
+  scale_color_manual(values = c(
+    "More strikes than expected" = "#d7301f",
+    "About as expected" = "grey55",
+    "Fewer strikes than expected" = "#2166ac"
+  )) +
+  scale_x_continuous(labels = scales::comma) +
+  labs(
+    title = "States with more flights report more laser strikes",
+    x = "Number of departing flights (December 2025)",
+    y = "Number of reported laser strikes",
+    color = "Compared with linear model"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+#| title: "Scatterplot Code"
+#| ref.label: "q2-scatter"
+#| eval: false
+#| echo: true
+```
+
+## Row {height=30%}
+
+::: {.card title="What Q2 Shows"}
+
+**Correlation coefficient.** The Pearson correlation coefficient, *r*, measures how closely two numeric variables follow a straight-line relationship. It ranges from -1 (perfect negative relationship) to 1 (perfect positive relationship), with 0 meaning no linear relationship. Across states, the correlation between departing flights and laser strikes is **r = `r round(r_value, 2)`**.
+
+**Linear slope.** We also fit a linear regression with `lm()`. The slope tells us how many additional laser strikes we expect for each additional flight; we multiplied it by 10,000 to make it readable. The model estimates about **`r round(slope_per_10000, 1)`** extra strikes for every 10,000 extra flights, and flight volume explains about **`r round(summary(model)$r.squared * 100)`%** of the variation between states (the R-squared value).
+
+**Why we labeled states with `case_when()`.** A single correlation hides the interesting exceptions. We used the model's prediction to calculate each state's residual (actual minus expected strikes), then used `case_when()` to label states more than 10 strikes above or below the line. Without this conditional label, the color in the scatterplot would not carry any meaning, and we would have to read residuals from a table. The cutoff of 10 is a judgment call that keeps the labels focused on the clearest exceptions.
+
+**Interpretation.** The positive slope supports the common-sense idea that more traffic creates more opportunities for strikes. However, the red points show states that report noticeably more strikes than their traffic would predict, led by California, Arizona, New Mexico, Virginia (which includes the Washington, DC airports), Kansas, and Montana, while blue points report fewer, led by New York, Florida, Colorado, Georgia, and New Jersey. It is interesting that several of the "more than expected" states are in the Southwest, and that some of the busiest hub states (New York, Georgia, Colorado) report fewer strikes than their traffic predicts, possibly because hub traffic includes many connecting flights rather than more nearby residents. These exceptions are the most useful targets for further investigation, because traffic alone cannot explain them. Local factors such as population near approach paths, flat open terrain, police helicopter activity, or reporting culture may matter.
+
+:::
+
+# Q3: Timing of Strikes
+
+## Row {height=15%}
+
+::: {.card title="Question 3"}
+
+**When do laser strikes happen, and does the daily number of strikes simply follow the daily number of flights?** We convert the FAA date and time columns into real date-time values, look at strikes by hour and day of the week with a heatmap, and then join the laser data with the flight data by date to compare strikes and flights day by day.
+
+:::
+
+## Row {height=45%}
+
+### Column {width=60% .tabset}
+
+```{r}
+#| label: q3-heat
+#| title: "Heatmap: Strikes by Hour and Weekday (UTC)"
+#| echo: false
+# Dates: Incident Time is stored as a number like 105 (= 01:05), so we split
+# it into hours and minutes and combine it with the date into a datetime.
+laser_time <- laser_clean |>
+  mutate(
+    incident_dt = as_datetime(`Incident Date`) +
+      hours(`Incident Time` %/% 100) + minutes(`Incident Time` %% 100),
+    hour = hour(incident_dt),
+    weekday = wday(incident_dt, label = TRUE, week_start = 1)
+  )
+
+# complete(): fill in hour/weekday combinations with no strikes as 0 so the
+# heatmap has no blank holes that could be mistaken for missing data.
+heat_counts <- laser_time |>
+  count(weekday, hour) |>
+  complete(weekday, hour = 0:23, fill = list(n = 0))
+
+ggplot(heat_counts, aes(x = hour, y = weekday, fill = n)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#f7fcf5", high = "#00441b") +
+  scale_x_continuous(breaks = seq(0, 23, 3)) +
+  labs(
+    title = "Laser strikes cluster between 22:00 and 04:00 UTC",
+    x = "Hour of day (UTC)",
+    y = "Day of week (UTC date)",
+    fill = "Number of\nstrikes"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| title: "Heatmap Code"
+#| ref.label: "q3-heat"
+#| eval: false
+#| echo: true
+```
+
+
+### Column {width=40%}
+
+::: {.card title="Reading the Heatmap"}
+
+Each tile shows how many strikes were reported in one hour of one day of the week, and darker tiles mean more strikes. We used a heatmap (`geom_tile()`) instead of a bar chart because we care about two time variables at once, hour and weekday, and a heatmap shows both in a single view without needing 7 separate bar charts.
+
+The pattern is very strong. About **`r round(mean(laser_time$hour %in% c(22, 23, 0, 1, 2, 3)) * 100)`%** of all reports happened between 22:00 and 03:59 UTC, which is roughly 5 p.m. to 11 p.m. Eastern time and 2 p.m. to 8 p.m. Pacific time, and almost no strikes were reported during U.S. daytime. In December the sun sets early, so these are the evening hours after dark when lasers are visible and many people are awake and outdoors. Because the times are in UTC, an evening strike in the U.S. can be recorded on the *next* calendar day, so the weekday axis should be read with that shift in mind.
+
+:::
+
+## Row {height=40%}
+
+### Column {width=60% .tabset}
+
+```{r}
+#| label: q3-daily
+#| title: "Daily Laser Strikes vs. Daily Flights"
+#| echo: false
+# Dates: BTS stores FL_DATE as text like "12/1/2025 12:00:00 AM", so we parse
+# it into a Date before counting flights per day.
+flights_daily <- flights |>
+  mutate(flight_date = as_date(parse_date_time(as.character(FL_DATE),
+                         orders = c("mdy IMS p", "mdy HMS", "ymd", "mdy")))) |>
+  group_by(flight_date) |>
+  summarize(daily_flights = n())
+
+laser_daily <- laser_time |>
+  mutate(flight_date = as_date(`Incident Date`)) |>
+  group_by(flight_date) |>
+  summarize(daily_lasers = n())
+
+daily_joined <- flights_daily |>
+  left_join(laser_daily, by = "flight_date") |>
+  mutate(
+    daily_lasers = replace_na(daily_lasers, 0),
+    lasers_per_10000 = daily_lasers / daily_flights * 10000
+  )
+
+daily_r <- cor(daily_joined$daily_flights, daily_joined$daily_lasers)
+
+# pivot_longer() puts both measures in one column so ggplot can draw them as
+# two colored lines in two facets with their own y-axis scales.
+daily_joined |>
+  mutate(daily_flights_thousands = daily_flights / 1000) |>
+  select(flight_date, `Laser strikes` = daily_lasers,
+         `Flights (thousands)` = daily_flights_thousands) |>
+  pivot_longer(-flight_date, names_to = "measure", values_to = "value") |>
+  ggplot(aes(x = flight_date, y = value, color = measure)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.5) +
+  facet_wrap(~measure, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = c("Laser strikes" = "#1b9e3e",
+                                "Flights (thousands)" = "#2c5aa0")) +
+  labs(
+    title = "Daily laser strikes and daily flights, December 2025",
+    x = "Date",
+    y = "Count per day",
+    color = "Measure"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+```{r}
+#| title: "Daily Chart Code"
+#| ref.label: "q3-daily"
+#| eval: false
+#| echo: true
+```
+
+
+### Column {width=40% .tabset}
+
+::: {.card title="What the Daily Comparison Shows"}
+
+We joined the two datasets by date because the state-level join in Q1 and Q2 cannot tell us whether strikes rise and fall with day-to-day traffic. `pivot_longer()` reshapes the two daily measures into one column so they can be plotted as two colored lines, and `arrange()` sorts the days so we can see which days had the most strikes.
+
+Across the 31 days of December, the correlation between daily flights and daily laser strikes is **r = `r round(daily_r, 2)`**. This is essentially zero: busy travel days did not have more strikes. Compared with the strong state-level correlation in Q2, this shows that *where* strikes happen is closely tied to traffic, while *which day* they happen on depends much less on how many flights are scheduled. Daily strike counts move up and down far more than flight counts do, which suggests that day-specific factors such as weather, cloud cover, weekends, and holidays shape strikes more than traffic does. The busiest day for strikes was Sunday, December 21 (48 reports), and December 27 and New Year's Eve were also among the top days, even though New Year's Eve had one of the lowest flight counts of the month. One limitation is that we compare by the UTC date of the strike with the local date of the flight, which can shift evening strikes by one day.
+
+:::
+
+```{r}
+#| label: q3-topdays
+#| title: "Busiest Laser Days"
+#| echo: false
+daily_joined |>
+  arrange(desc(daily_lasers)) |>
+  head(5) |>
+  mutate(lasers_per_10000 = round(lasers_per_10000, 1))
+```
+
+```{r}
+#| title: "Busiest Days Code"
+#| ref.label: "q3-topdays"
+#| eval: false
+#| echo: true
+```
+
+
+# Coding Notes
+
+## Row
+
+::: {.card title="Tools Used Across Our Analysis"}
+
+**Basic tools.** We used `mutate()` to create new columns such as the strike rate, residuals, and date-time values; `summarize()` with `group_by()` to count flights and strikes per state and per day; `filter()` to remove states with too few flights to rank fairly and to select outliers for labels; `arrange()` to sort the busiest laser days; `slice_max()` to keep the ten highest-rate states; `complete()` to fill empty hour and weekday combinations with zero; and `pivot_longer()` to reshape the daily data for plotting.
+
+**Intermediate tools.** We used **missing data handling** with `replace_na()` to set unmatched states and days to 0 strikes, because a missing match here means no reports rather than an unknown value. We used **conditional transformations** with `case_when()` twice: to convert DC, Puerto Rico, and Guam to state codes, and to label states as above, near, or below the linear model.
+
+**Novel tools.** We created a **map** with state boundaries; converted data into **dates and date-times**; built a **heatmap**, a visualization type not covered in class; and calculated **summary statistics** not covered in class (the correlation coefficient and a linear regression slope). The benefits of each are explained on the question pages and below.
+
+:::
+
+::: {.card title="Tools Not Covered in Class"}
+
+**`map_data()`, `geom_polygon()`, and `coord_quickmap()` (maps package and ggplot2).** These turn U.S. state boundaries into a data frame that ggplot can draw as shapes, which let us show geographic clusters of high strike rates that a bar chart cannot show. We learned them from the [ggplot2 documentation for map_data](https://ggplot2.tidyverse.org/reference/map_data.html) and the maps chapter of the [ggplot2 book](https://ggplot2-book.org/maps.html).
+
+**`cor()`, `lm()`, `coef()`, and `predict()`.** `cor()` computes the correlation coefficient and `lm()` fits a straight line, which gave us a single number describing how strongly flights predict strikes and an "expected" value for each state. We could not calculate expected values or residuals with only the summary tools from class. We learned them from the [R4DS (1st edition) model basics chapter](https://r4ds.had.co.nz/model-basics.html) and R's built-in help pages (`?cor`, `?lm`).
+
+**`geom_tile()`.** This draws a heatmap, which let us show two time dimensions (hour and weekday) at once in a way that bar charts and scatterplots cannot. We learned it from the [ggplot2 reference page for geom_tile](https://ggplot2.tidyverse.org/reference/geom_tile.html).
+
+**lubridate functions (`as_datetime()`, `parse_date_time()`, `as_date()`, `hours()`, `minutes()`, `hour()`, `wday()`).** The FAA stores time as a number like 105 and BTS stores dates as text, so we needed these functions to turn both into real date-time values that can be grouped by hour, weekday, and date and joined across datasets. We learned them from the [R4DS dates and times chapter](https://r4ds.hadley.nz/datetimes.html).
+
+**`replace_na()` and `complete()` (tidyr).** `replace_na()` turns `NA` into a value we choose and `complete()` adds missing combinations of variables; together they make zero counts explicit instead of invisible. We learned them from the [tidyr reference](https://tidyr.tidyverse.org/reference/index.html) and the [R4DS missing values chapter](https://r4ds.hadley.nz/missing-values.html).
+
+**`case_when()` and `str_trim()`.** `case_when()` applies several if-else rules in one step, which we needed for the state code exceptions and model labels, and `str_trim()` removes stray spaces from state names so they match correctly. We learned these from the [dplyr case_when reference](https://dplyr.tidyverse.org/reference/case_when.html) and the [StackOverflow thread on state abbreviations](https://stackoverflow.com/questions/5411979/state-name-to-abbreviation) we used in the previous deliverable.
+
+**Quarto dashboard layout (`format: dashboard`, `# pages`, `## Row {height=...}`, `### Column {width=...}`, `.tabset`, `::: {.card title=...}`, and an inline SVG image with a raw HTML block).** These let us split the report into pages, rows, columns, and titled cards and add a self-contained image, which a regular HTML report does not do. We learned them from the [Quarto dashboards guide](https://quarto.org/docs/dashboards/) and the [dashboard layout documentation](https://quarto.org/docs/dashboards/layout.html).
+
+:::
+
+# Conclusion
+
+## Row {height=60%}
+
+::: {.card title="Summary Takeaways"}
+
+**Takeaway 1: Raw counts and per-flight rates tell different stories (Q1).** California, Texas, and Florida reported the most laser strikes in December 2025, matching the FAA's national picture. Once we divided by departing airline flights, however, the top of the ranking changed: **`r top_rate$ORIGIN_STATE_ABR[1]`** had the highest rate among states with at least 2,000 flights, at about `r round(top_rate$laser_per_10000[1], 1)` strikes per 10,000 flights, compared with a national rate of `r round(sum(joined_data$laser_count) / sum(joined_data$flight_count) * 10000, 1)`. New Mexico and Montana stood out most clearly, while California dropped to eighth by rate. This answers our first question: the states with the biggest laser problem relative to their traffic are not always the largest states, so prevention efforts based only on raw counts may overlook places with a high risk per flight.
+
+**Takeaway 2: Flight volume predicts where strikes happen, but not perfectly (Q2).** Across states, flights and laser strikes are positively correlated (r = `r round(r_value, 2)`), and the linear model estimates about `r round(slope_per_10000, 1)` additional strikes for every 10,000 additional flights. Busy airspace clearly creates more opportunities for strikes. At the same time, the model leaves `r round((1 - summary(model)$r.squared) * 100)`% of the variation unexplained, and states such as California, Arizona, New Mexico, and Virginia report many more strikes than their traffic predicts, while New York, Florida, and Colorado report fewer. Those states are where local factors, beyond traffic, are most likely to be at work.
+
+**Takeaway 3: Strikes are a nighttime behavior driven by people on the ground (Q3).** Roughly `r round(mean(laser_time$hour %in% c(22, 23, 0, 1, 2, 3)) * 100)`% of strikes were reported between 22:00 and 04:00 UTC, the U.S. evening. Day to day, the correlation between flights and strikes was only r = `r round(daily_r, 2)`, essentially no relationship, compared with the strong state-level relationship. Together these suggest that *where* strikes happen depends on where aircraft fly, but *when* they happen depends on human behavior and conditions on the ground, such as darkness, weather, and free time.
+
+:::
+
+## Row {height=40%}
+
+::: {.card title="Bias and Future Directions"}
+
+**Over- or underestimating?** We believe our analysis most likely **underestimates** the true number of laser strikes, because it only includes incidents that a pilot or controller chose to report, and many brief or minor strikes are probably never reported. Our per-flight rates may also be **overestimated** in states with a lot of general aviation or police helicopter activity, because those aircraft appear in the laser data but not in the BTS airline flight counts that form our denominator. Finally, using only December means our estimates may not be unbiased for the whole year: long winter nights could increase strikes, while cold weather could decrease the number of people outside.
+
+**Future directions.** To better answer our big picture questions, we would like to (1) use all twelve months of 2025 to check whether the state ranking and the evening peak hold throughout the year; (2) add a measure of total air traffic that includes general aviation and helicopters, such as FAA airport operations counts, to build a fairer denominator; (3) join state population or population near airports to see whether the "more than expected" states are explained by how many people live under flight paths; and (4) add weather data, such as cloud cover, to test whether clear nights explain the large day-to-day swings we saw in Q3.
+
+:::
+
+# Group Information
+
+## Row {height=25%}
+
+::: {.card title="Our Group"}
+
+Our group is interested in how laser strikes on aircraft relate to the amount of flight traffic in each state, and in using public government data to understand when and where these dangerous incidents happen so they can be prevented. We are in lab section AD (8:30 to 9:20), with TA Yuta Banishky.
+
+:::
+
+## Row {height=75%}
+
+::: {.card title="Liz Huang"}
+
+Liz Huang (Psychology, University of Washington; lizyhh@uw.edu) is interested in this topic because laser strikes are a human behavior problem, and she wants to understand the patterns behind when and where people choose to do it. She is interested in behavioral data science and in using data to study how people act.
+
+:::
+
+::: {.card title="Serrie Hong"}
+
+Serrie Hong (Biochemistry, University of Washington; shong36@uw.edu) is interested in this topic because it shows how two very different government datasets can be combined to answer a safety question. She is interested in improving her programming skills for her career and personal development.
+
+:::
+
+::: {.card title="Xin Yu Lee"}
+
+Xin Yu Lee (Communication, University of Washington; leexinyu@uw.edu) is interested in this topic because clear, well-designed visualizations can help the public understand why laser strikes are dangerous. She is interested in UI design and in presenting information in ways people can easily understand.
+
+:::
+
+::: {.card title="Eloise He"}
+
+Eloise He (Anthropology, University of Washington; xh225@uw.edu) is interested in this topic because comparing rates instead of raw counts is a good example of how statistics can change the story data tells. She is interested in statistics and data analysis.
+
+:::
