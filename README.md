@@ -14,7 +14,7 @@ A dashboard that looks at **laser strikes on aircraft alongside flight traffic a
 |-----------------------------------|-------------------------------------|
 | `Final_proj_laser_dashboard.qmd`  | Quarto source for the dashboard       |
 | `Final_proj_laser_dashboard.html` | Rendered dashboard                    |
-| `index.html`                      | Rendered dashboard copy the main page |
+| `index.html`                      | Rendered dashboard copy, the main page |
 | `laser_report_2025.xlsx`          | Laser strike report data (2025)       |
 | `flight_ontime_report.csv`        | Flight on-time performance data       |
 
